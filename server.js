@@ -4,6 +4,7 @@ const express = require("express");
 const axios = require("axios");
 const twilio = require("twilio");
 const cron = require("node-cron");
+const cors = require("cors");
 
 const client = twilio(
   process.env.TWILIO_SID,
@@ -11,6 +12,7 @@ const client = twilio(
 );
 
 const app = express();
+app.use(cors());
 
 const users = [
   process.env.MY_PHONE
@@ -65,16 +67,18 @@ async function sendAlert(city = "Maputo") {
   }
 }
 
-cron.schedule("*/1 * * * *", () => {
-  console.log("⏰ Running scheduled alert...");
-  sendAlert("Maputo");
-});
+
+//cron.schedule("*/1 * * * *", () => {
+  //console.log("⏰ Running scheduled alert...");
+  //sendAlert("Maputo");
+//});
+
 
 app.get("/", (req, res) => {
   res.send("Afyalert Backend is running 🚀");
 });
 
-// climate roote
+// climate route
 app.get("/alerta", async (req, res) => {
   try {
     const city = req.query.city || "Maputo";
@@ -131,7 +135,60 @@ app.get("/alerta", async (req, res) => {
 
   } catch (error) {
     console.error(error.message);
-    res.send(error.message);
+
+    res.status(500).json({
+      error: true,
+      message: error.message
+      });
+  }
+});
+
+app.get("/clima", async (req, res) => {
+  try {
+    const city = req.query.city || "Maputo";
+
+    const response = await axios.get(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${process.env.API_KEY}&units=metric`
+    );
+
+    const data = response.data;
+
+    const temperature = data.main.temp;
+    const isRaining = data.weather[0].main === "Rain";
+
+    let risks = [];
+    let messages = [];
+
+    if (isRaining) {
+      risks.push("FLOOD");
+      messages.push("Heavy rain detected. Boil water before drinking.");
+    }
+
+    if (temperature > 35) {
+      risks.push("HEAT");
+      messages.push("High temperature. Ensure children stay hydrated.");
+    }
+
+    if (isRaining && temperature > 25) {
+      risks.push("MALARIA");
+      messages.push("High risk of malaria. Use mosquito nets.");
+    }
+
+    if (risks.length === 0) {
+      risks.push("NONE");
+      messages.push("No immediate risk.");
+    }
+
+    res.json({
+      city,
+      temperature,
+      rain: isRaining,
+      risks,
+      messages
+    });
+
+  } catch (error) {
+    res.send("Error fetching data");
   }
 });
 
