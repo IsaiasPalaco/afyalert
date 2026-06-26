@@ -16,7 +16,7 @@ app.use(cors());
 
 const users = [
   process.env.MY_PHONE
-  // add more numbers in the future
+  // adicione mais números no futuro
 ];
 
 async function sendAlert(city = "Maputo") {
@@ -34,51 +34,51 @@ async function sendAlert(city = "Maputo") {
     let messages = [];
 
     if (isRaining) {
-      risks.push("FLOOD");
-      messages.push("Heavy rain detected. Boil water before drinking.");
+      risks.push("INUNDAÇÃO");
+      messages.push("Chuva intensa detetada. Ferva a água antes de beber.");
     }
 
     if (temperature > 35) {
-      risks.push("HEAT");
-      messages.push("High temperature. Ensure children stay hydrated.");
+      risks.push("CALOR");
+      messages.push("Temperatura elevada. Garanta que as crianças se mantenham hidratadas.");
     }
 
     if (isRaining && temperature > 25) {
-      risks.push("MALARIA");
-      messages.push("High risk of malaria. Use mosquito nets.");
+      risks.push("MALÁRIA");
+      messages.push("Alto risco de malária. Use redes mosquiteiras.");
     }
 
     if (risks.length === 0) {
-      messages.push("No immediate risk.");
+      messages.push("Sem risco imediato.");
     }
 
     for (let user of users) {
       await client.messages.create({
-        body: `ALERT for ${city}: ${messages.join(" | ")}`,
+        body: `ALERTA para ${city}: ${messages.join(" | ")}`,
         from: process.env.TWILIO_PHONE,
         to: user
       });
     }
 
-    console.log("✅ Automatic alert sent");
+    console.log("✅ Alerta automático enviado");
 
   } catch (error) {
-    console.error("❌ Error in automatic alert:", error.message);
+    console.error("❌ Erro no alerta automático:", error.message);
   }
 }
 
 
 //cron.schedule("*/1 * * * *", () => {
-  //console.log("⏰ Running scheduled alert...");
+  //console.log("⏰ Executando alerta agendado...");
   //sendAlert("Maputo");
 //});
 
 
 app.get("/", (req, res) => {
-  res.send("Afyalert Backend is running 🚀");
+  res.send("O Backend do Moyoalert está a funcionar 🚀");
 });
 
-// climate route
+// rota de clima
 app.get("/alerta", async (req, res) => {
   try {
     const city = req.query.city || "Maputo";
@@ -96,38 +96,38 @@ app.get("/alerta", async (req, res) => {
     let messages = [];
 
     if (isRaining) {
-      risks.push("FLOOD");
-      messages.push("Heavy rain detected. Boil water before drinking.");
+      risks.push("INUNDAÇÃO");
+      messages.push("Chuva intensa detetada. Ferva a água antes de beber.");
     }
 
     if (temperature > 35) {
-      risks.push("HEAT");
-      messages.push("High temperature. Ensure children stay hydrated.");
+      risks.push("CALOR");
+      messages.push("Temperatura elevada. Garanta que as crianças se mantenham hidratadas.");
     }
 
     if (isRaining && temperature > 25) {
-      risks.push("MALARIA");
-      messages.push("High risk of malaria. Use mosquito nets.");
+      risks.push("MALÁRIA");
+      messages.push("Alto risco de malária. Use redes mosquiteiras.");
     }
 
     if (risks.length === 0) {
-      messages.push("No immediate risk.");
+      messages.push("Sem risco imediato.");
     }
 
     for (let user of users) {
       await client.messages.create({
-        body: `ALERT for ${city}: ${messages.join(" | ")}`,
+        body: `ALERTA para ${city}: ${messages.join(" | ")}`,
         from: process.env.TWILIO_PHONE,
         to: user
       });
     }
 
-    console.log(`City: ${city}`);
-    console.log(`Risks: ${risks.join(", ")}`);
-    console.log(`Messages: ${messages.join(" | ")}`);
+    console.log(`Cidade: ${city}`);
+    console.log(`Riscos: ${risks.join(", ")}`);
+    console.log(`Mensagens: ${messages.join(" | ")}`);
 
     res.json({
-      status: "Alert processed",
+      status: "Alerta processado",
       city,
       risks,
       messages
@@ -160,23 +160,23 @@ app.get("/clima", async (req, res) => {
     let messages = [];
 
     if (isRaining) {
-      risks.push("FLOOD");
-      messages.push("Heavy rain detected. Boil water before drinking.");
+      risks.push("INUNDAÇÃO");
+      messages.push("Chuva intensa detetada. Ferva a água antes de beber.");
     }
 
     if (temperature > 35) {
-      risks.push("HEAT");
-      messages.push("High temperature. Ensure children stay hydrated.");
+      risks.push("CALOR");
+      messages.push("Temperatura elevada. Garanta que as crianças se mantenham hidratadas.");
     }
 
     if (isRaining && temperature > 25) {
-      risks.push("MALARIA");
-      messages.push("High risk of malaria. Use mosquito nets.");
+      risks.push("MALÁRIA");
+      messages.push("Alto risco de malária. Use redes mosquiteiras.");
     }
 
     if (risks.length === 0) {
-      risks.push("NONE");
-      messages.push("No immediate risk.");
+      risks.push("NENHUM");
+      messages.push("Sem risco imediato.");
     }
 
     res.json({
@@ -188,12 +188,12 @@ app.get("/clima", async (req, res) => {
     });
 
   } catch (error) {
-    res.send("Error fetching data");
+    res.send("Erro ao procurar dados");
   }
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});;
+  console.log(`Servidor a funcionar na porta ${PORT}`);
+});
